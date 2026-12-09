@@ -1,4 +1,4 @@
- import express from 'express';
+import express from 'express';
 import pool from '../db.js';
 
 const router = express.Router();
@@ -17,14 +17,23 @@ router.get('/', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const { serviceName, counter, date, slot, citizenName, phone, cnic } = req.body;
-    if (!citizenName || !phone || !date || !slot) {
-      return res.status(400).json({ error: 'Name, phone, date, and slot are required' });
+    if (!citizenName || !phone || !date) {
+      return res.status(400).json({ error: 'Name, phone, and date are required' });
     }
     const tokenId = `TKN-${Math.floor(100 + Math.random() * 899)}`;
     const result = await pool.query(
       `INSERT INTO office_tokens (token_id, service_name, counter, visit_date, slot, citizen_name, phone, cnic)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
-      [tokenId, serviceName, counter, date, slot, citizenName, phone, cnic || 'Not Provided']
+      [
+        tokenId,
+        serviceName || 'General Service',
+        counter || 'Counter 01',
+        date,
+        slot || '09:00 AM - 01:00 PM',
+        citizenName,
+        phone,
+        cnic || 'Not Provided',
+      ]
     );
     res.status(201).json(result.rows[0]);
   } catch (err) {
