@@ -37,4 +37,5 @@ app.listen(PORT, async () => {
   } catch (err) {
     console.error('Database Init Error:', err.message);
   }
-});
+}); 
+export default app;
